@@ -1,0 +1,7 @@
+# Environment Variables Template
+# Copy this to .env.local and fill in your actual values
+
+NEXT_PUBLIC_ONCHAINKIT_API_KEY=your_coinbase_api_key
+NEXT_PUBLIC_CDP_PROJECT_ID=your_cdp_project_id
+NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID=your_walletconnect_project_id
+NEXT_PUBLIC_APP_ID=basecup-markets

@@ -1,65 +1,123 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect, useState } from 'react';
+import { BottomNav } from "@/components/BottomNav";
+import { MarketCard } from "@/components/MarketCard";
+import { api, type Market } from '@/lib/api';
 
 export default function Home() {
+  const [markets, setMarkets] = useState<Market[]>([]);
+  const [filter, setFilter] = useState<'today' | 'tomorrow' | undefined>();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchMarkets = async () => {
+      try {
+        setLoading(true);
+        const data = await api.getMarkets(filter);
+        setMarkets(data.markets);
+      } catch (error) {
+        console.error('Failed to fetch markets:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMarkets();
+  }, [filter]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen pb-20">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-neutral-900/95 backdrop-blur-sm border-b border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                BaseCup
+              </h1>
+              <p className="text-xs text-neutral-400">World Cup 2026</p>
+            </div>
+
+            <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-sm font-semibold transition-colors">
+              Connect Wallet
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        {/* Filters */}
+        <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
+          {[
+            { label: 'All', value: undefined },
+            { label: 'Today', value: 'today' as const },
+            { label: 'Tomorrow', value: 'tomorrow' as const },
+          ].map((f) => (
+            <button
+              key={f.label}
+              onClick={() => setFilter(f.value)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${filter === f.value
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
+
+        {/* Markets Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-neutral-800 rounded-xl p-4 h-40 animate-pulse" />
+            ))}
+          </div>
+        ) : markets.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {markets.map((market) => (
+              <MarketCard key={market.id} market={market} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-600/20 rounded-full mb-4">
+              <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold mb-2">No Markets Yet</h2>
+            <p className="text-neutral-400 max-w-md mx-auto mb-6">
+              Markets will be created closer to World Cup 2026 (June 11 - July 19, 2026)
+            </p>
+            <div className="mt-8 p-6 bg-neutral-800/50 rounded-xl max-w-lg mx-auto text-left">
+              <h3 className="font-semibold mb-3 text-emerald-400">What to expect:</h3>
+              <ul className="space-y-2 text-sm text-neutral-300">
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400">⚽</span>
+                  <span>Predict match winners, scores, and tournament outcomes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400">🏆</span>
+                  <span>Compete in leagues and climb global leaderboards</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400">🎖️</span>
+                  <span>Earn badges and rewards for your predictions</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400">📊</span>
+                  <span>Track your portfolio and prediction accuracy</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
       </main>
+
+      <BottomNav />
     </div>
   );
 }
